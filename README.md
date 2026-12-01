@@ -26,6 +26,10 @@ much of it belongs next to a long-term portfolio.
    more; holding TQQQ did not. Going forward, that depends on how much of the edge survives.
 6. **Optimizing Blend 4 further found nothing robust** (7 hypotheses, 194 trials); a unified, simpler version
    (M4UX) keeps the same behavior.
+7. **Final portfolio:** 70% core (55 GDE / 45 RSST) + 30% M4UX sleeve, kept at 30% with a 5 p.p. band and
+   contributions sent to the bucket furthest below target. 1988–2026 simulated, pre-tax: 23.3% IRR, Sharpe 0.88,
+   max drawdown −36%, against 15.3%, 0.65 and −47% for the core alone. If the sleeve's edge disappears, it beats
+   the core alone in only 43% of 10-year Monte Carlo paths.
 
 ## Reports
 
@@ -39,6 +43,7 @@ Read them in order; [`reports/README.md`](reports/README.md) says what each one 
 | [`03-core-portfolio-m4ux.md`](reports/03-core-portfolio-m4ux.md) | 55 GDE / 45 RSST core plus an M4UX sleeve, with monthly contributions |
 | [`04-brazilian-investor.md`](reports/04-brazilian-investor.md) | Contributions in BRL, PTAX, and Brazilian inflation-linked bonds |
 | [`05-daily-signal-validation.md`](reports/05-daily-signal-validation.md) | How the daily signal script is checked against the backtest |
+| [`06-final-portfolio.md`](reports/06-final-portfolio.md) | **The final decision:** 70% GDE/RSST core + 30% M4UX, its rules, stress tests and optional bonds |
 | [`audit.md`](reports/audit.md) | Independent technical audit that led to the fixes in the current numbers |
 
 ## Setup
@@ -159,6 +164,7 @@ uv run python -m scripts.portfolio_m4ux
 uv run python -m scripts.portfolio_m4ux extras
 uv run python -m scripts.portfolio_m4ux_report
 uv run python -m scripts.portfolio_brazil
+uv run python -m scripts.final_portfolio data figs report
 uv run python -m scripts.blend4_stress            # needs Alpaca
 uv run python -m scripts.blend4_diagram
 ```

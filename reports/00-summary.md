@@ -3,6 +3,10 @@
 *Short version of `01-full-study.md` (2026-11-29). All numbers come from there; the sections in
 parentheses point to the details.*
 
+> **Final decision (later than this summary):** 70% core (55 GDE / 45 RSST) + **30% M4UX**, kept at 30% with a
+> 5 p.p. band. M4UX replaced the leveraged Blend 4 and the 25% sleeve recommended below. See
+> [`06-final-portfolio.md`](06-final-portfolio.md); the path there is in section 12.
+
 ---
 
 ## 1. The answer on one page
@@ -434,3 +438,6 @@ Target of 25%, band of ±5 p.p., leveraged Blend 4, after tax (section 9.10):
 - **`05-daily-signal-validation.md`:** `scripts/blend4_today.py` (day's allocation of Blend 4; options
   `--date`, `--normal`, `--json`) shows 0 divergences against the full calculation and against the
   study's backtest over 1,988 trading days.
+- **`06-final-portfolio.md`:** the final decision. 70% core (55 GDE / 45 RSST) + 30% M4UX, kept at 30% with a
+  5 p.p. band; 30% was picked because it keeps the max drawdown at or below the core's (1988-2026, pre-tax:
+  23.3% IRR, Sharpe 0.88, max drawdown −36%, against 15.3%, 0.65 and −47% for the core alone).
