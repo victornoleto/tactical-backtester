@@ -6,7 +6,7 @@
 
 `catalog` reads Composer's public Algolia index (`production_symphony`) with the short-lived search key that
 Composer's web app gets from its public endpoint; no login. `candidates` applies the screening rule of section 5.2
-of the full study: tier 1 = only tickers of the core universe (`CORE` in `scripts/composer_screen.py`) and at most
+of the full study: tier 1 = only tickers of the core universe (`CORE` in `scripts/composer/composer_screen.py`) and at most
 150 nodes; tier 2 = core plus the extended universe below and at most 60 nodes; both with at least 250 trading
 days after the author's last edit (`stats.size` of the catalog record). `trees` downloads each symphony through
 the public backtest API (`tbt.composer.fetch_score`); official backtests are fetched on demand by the scripts

@@ -15,7 +15,7 @@ from tbt.intraday import CACHE, near_close
 
 
 def all_tickers() -> list[str]:
-    from scripts.robustness import SPECS, Spec
+    from scripts.robust.robustness import SPECS, Spec
 
     out = set()
     for sp in SPECS.values():
