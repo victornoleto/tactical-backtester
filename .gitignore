@@ -37,3 +37,6 @@ desktop.ini
 .DS_Store
 *.tmp
 *.log
+
+# private archive of the original repository (see archive/README.md)
+archive/
