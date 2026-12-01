@@ -3,16 +3,16 @@
   - tax of the last year and of the unrealized gain included (liquidated CAGR), as in buy & hold;
   - Sharpe in excess of the T-bill.
 
-    python -m audit.table61
+    python -m audit.method.table61
 """
 import json
 import warnings
 
-from audit._common import OUT, catalog, h, np, panels, pd, report
+from audit.infra._common import OUT, catalog, h, np, panels, pd, report
 
 from tbt.sim import simulate
-from audit.rf_costs import rf_series
-from scripts.robustness import SPECS, Spec
+from audit.method.rf_costs import rf_series
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 

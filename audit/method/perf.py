@@ -1,6 +1,6 @@
 """Optimizations: where the time is spent and how much simple changes gain (nothing is applied to the project).
 
-    python -m audit.perf
+    python -m audit.method.perf
 """
 import cProfile
 import io
@@ -8,11 +8,11 @@ import pstats
 import time
 import warnings
 
-from audit._common import h, np, panels, pd, report
+from audit.infra._common import h, np, panels, pd, report
 
 from tbt import composer as qc
 from tbt.sim import simulate
-from scripts.robustness import SPECS, Spec
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 
@@ -60,8 +60,8 @@ with report("perf"):
 
     h("3. Interpreter: intermediate frames")
     import json
-    from audit._common import COMPOSER
-    full = pd.read_csv("output/composer_full_ok.csv").sort_values("nodes")
+    from audit.infra._common import COMPOSER
+    full = pd.read_csv("output/composer/composer_full_ok.csv").sort_values("nodes")
     for q in (0.5, 0.9, 0.99):
         r = full.iloc[int(q * (len(full) - 1))]
         tree = json.load(open(COMPOSER / f"{r['id']}_symphony.json", encoding="utf-8"))
@@ -71,4 +71,4 @@ with report("perf"):
         print(f"size percentile {q:.0%} ({int(r['nodes'])} nodes, {Cx.shape[1]} tickers): weights in {t * 1e3:.0f} ms")
     print("=> each node returns a dates × tickers DataFrame and the children are summed with DataFrame.add(fill_value=0);")
     print("   on large trees this dominates. Evaluating in numpy over a fixed set of columns would solve it, but the")
-    print("   whole universe already runs in ~2 minutes with 12 processes (audit/oos_decay_fix.py), so it is low priority.")
+    print("   whole universe already runs in ~2 minutes with 12 processes (audit/method/oos_decay_fix.py), so it is low priority.")

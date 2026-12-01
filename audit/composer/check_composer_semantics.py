@@ -1,6 +1,6 @@
 """tbt/composer.py against the answer key: the 68 official Composer backtests in cache.
 
-    python -m audit.check_composer_semantics
+    python -m audit.composer.check_composer_semantics
 
 Each official backtest carries daily weights (tdvm_weights), the curve (dvm_capital) and the days on which
 Composer rebalanced (rebalance_days). Variants tested:
@@ -15,7 +15,7 @@ import json
 import warnings
 from pathlib import Path
 
-from audit._common import COMPOSER, OUT, h, have, np, panels, pd, report
+from audit.infra._common import COMPOSER, OUT, h, have, np, panels, pd, report
 
 import tbt.composer as qc
 from tbt import indicators as ind

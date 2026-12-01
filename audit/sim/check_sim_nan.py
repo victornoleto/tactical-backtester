@@ -1,14 +1,14 @@
 """tbt/sim.py with NaN/zero price + sweep for gaps across the 1,845 cached tickers.
 
-    python -m audit.check_sim_nan
+    python -m audit.sim.check_sim_nan
 """
 import json
 
-from audit._common import COMPOSER, OHLC, OUT, h, np, pd, report
+from audit.infra._common import COMPOSER, OHLC, OUT, h, np, pd, report
 
 from tbt.composer import Symphony
 from tbt.sim import simulate
-from audit.sim2 import simulate2
+from audit.infra.sim2 import simulate2
 
 with report("check_sim_nan"):
     h("1. Toy case: NaN close on a day when the position is open")
@@ -57,7 +57,7 @@ with report("check_sim_nan"):
     print(sc.sort_values("max_abs_ret", ascending=False).head(10)[["first", "last", "max_abs_ret"]].round(2).to_string())
 
     h("3. How many successfully evaluated symphonies use tickers with gaps or that end early?")
-    full = pd.read_csv("output/composer_screen_full.csv")
+    full = pd.read_csv("output/composer/composer_screen_full.csv")
     ok = full[full["error"].isna()] if "error" in full else full
     bad_hole = set(sc.index[sc.missing_days > 0])
     bad_end = set(sc.index[sc.ended_early])
@@ -80,7 +80,7 @@ with report("check_sim_nan"):
           f"not affected {(m[m.hole.isna()].open_maxdd < -0.95).mean():.1%} (n={m.hole.isna().sum()})")
 
     h("4. Measured impact: re-simulation of the affected ones with and without the fix (NaN close -> last price)")
-    from audit._common import panels
+    from audit.infra._common import panels
     res = []
     for _, r0 in aff.head(400).iterrows():
         try:

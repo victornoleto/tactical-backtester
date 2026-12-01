@@ -1,8 +1,8 @@
 """tbt/sim.py: next_open timing, first/last day, min_change, threshold + next_open, cash.
 
-    python -m audit.check_sim_timing
+    python -m audit.sim.check_sim_timing
 """
-from audit._common import h, np, pd, report
+from audit.infra._common import h, np, pd, report
 
 from tbt.sim import simulate
 
@@ -85,4 +85,4 @@ with report("check_sim_timing"):
     w = frame([0.0] * 300)
     w["A"] = 0.0
     r = simulate(pd.DataFrame({"A": [1.0] + [0.0] * 299}, index=c.index), c, c, exec="close", cost_bps=0, tax_rate=0)
-    print("final equity with 299 days in cash:", r.gross.equity.iloc[-1], "(earns 0%; see audit/rf_costs.py)")
+    print("final equity with 299 days in cash:", r.gross.equity.iloc[-1], "(earns 0%; see audit/method/rf_costs.py)")

@@ -1,12 +1,12 @@
 """tbt/sim.py: tax on the 1st trading day of the year, pro-rata sale, liquidation_after_tax, theoretical tax, and what the
 "after tax" curve leaves out (tax of the current year + unrealized gain).
 
-    python -m audit.check_sim_tax
+    python -m audit.sim.check_sim_tax
 """
-from audit._common import h, np, panels, pd, report
+from audit.infra._common import h, np, panels, pd, report
 
 from tbt.sim import simulate
-from scripts.robustness import SPECS, Spec
+from scripts.robust.robustness import SPECS, Spec
 
 with report("check_sim_tax"):
     h("1. Tax paid on the 1st trading day of the following year, with a pro-rata sale when there is no cash (hand calculation)")

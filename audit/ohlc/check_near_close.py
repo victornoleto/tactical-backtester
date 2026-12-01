@@ -1,6 +1,6 @@
-"""scripts/near_close.py and tbt/intraday.py: does the "15:45 signal → MOC" test measure what it claims to measure?
+"""scripts/robust/near_close.py and tbt/intraday.py: does the "15:45 signal → MOC" test measure what it claims to measure?
 
-    python -m audit.check_near_close
+    python -m audit.ohlc.check_near_close
 
 1. Scale: 15:45 price (15-min bars) × spliced daily close.
 2. Short sessions: does the "second-to-last bar before 16:00" fall after the 13:00 close?
@@ -10,11 +10,11 @@
 """
 import warnings
 
-from audit._common import OUT, h, np, panels, pd, report
+from audit.infra._common import OUT, h, np, panels, pd, report
 
 from tbt.intraday import near_close
 from tbt.sim import simulate
-from scripts.robustness import SPECS, Spec
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 START = "2016-03-01"
@@ -28,7 +28,7 @@ HALF = pd.to_datetime([
 
 
 def sig_window(spec, C, N, start, lookback, live=True):
-    """Como scripts/near_close.py::signal_at_1545 (lookback=None -> full history)."""
+    """Como scripts/robust/near_close.py::signal_at_1545 (lookback=None -> full history)."""
     idx = C.index
     i0 = idx.get_loc(C.loc[start:].index[0])
     rows = {}
@@ -49,7 +49,7 @@ def run_key(key):
     Wd = spec(C)
     out = {"key": key, "name": SPECS[key]["name"][:26], "C": C, "O": O, "N": N, "Wd": Wd}
     out["W700_close"] = sig_window(spec, C, N, START, LOOKBACK, live=False)   # same window, WITHOUT swapping prices
-    out["W700_live"] = sig_window(spec, C, N, START, LOOKBACK, live=True)     # = scripts/near_close.py
+    out["W700_live"] = sig_window(spec, C, N, START, LOOKBACK, live=True)     # = scripts/robust/near_close.py
     out["Wfull_live"] = sig_window(spec, C, N, START, None, live=True)        # fix
     return out
 

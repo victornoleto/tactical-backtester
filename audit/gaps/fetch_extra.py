@@ -1,6 +1,6 @@
 """The ONLY audit script that uses the network (authorized by the user). Writes only to audit/data/.
 
-    REVIEW_ALLOW_NET=1 python -m audit.fetch_extra
+    REVIEW_ALLOW_NET=1 python -m audit.gaps.fetch_extra
 
 - PTAX (sell-side dollar, SGS series 1 of the Central Bank) -> audit/data/ptax.csv
 - yfinance: prices NOT adjusted for dividends, dividends and splits -> audit/data/yf/<TICKER>.csv
@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 os.environ["REVIEW_ALLOW_NET"] = "1"
-from audit._common import ROOT, pd  # noqa: E402
+from audit.infra._common import ROOT, pd  # noqa: E402
 
 DATA = ROOT / "audit" / "data"
 TICKERS = ["SPY", "QQQ", "QLD", "TQQQ", "PSQ", "QID", "SHY", "BIL", "SHV", "BSV", "BND", "IEF", "TLT", "GLD", "SMH", "USD",

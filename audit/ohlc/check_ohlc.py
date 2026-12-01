@@ -1,10 +1,10 @@
 """tbt/ohlc.py: yfinance × Alpaca splice, date alignment, dividend adjustment, absurd jumps.
 
-    python -m audit.check_ohlc
+    python -m audit.ohlc.check_ohlc
 """
 import json
 
-from audit._common import COMPOSER, OHLC, OUT, h, np, pd, report
+from audit.infra._common import COMPOSER, OHLC, OUT, h, np, pd, report
 
 from tbt.composer import Symphony
 
@@ -91,8 +91,8 @@ with report("check_ohlc"):
     badset = set(bad) | set(neg)
 
     h("5. How many universe symphonies use tickers with an absurd jump/drop?")
-    full = pd.read_csv("output/composer_full_ok.csv")
-    dec = pd.read_csv("output/oos_decay.csv")
+    full = pd.read_csv("output/composer/composer_full_ok.csv")
+    dec = pd.read_csv("output/composer/oos_decay.csv")
     use = {}
     for sid in full["id"]:
         tk = Symphony(json.load(open(COMPOSER / f"{sid}_symphony.json", encoding="utf-8"))).tickers()

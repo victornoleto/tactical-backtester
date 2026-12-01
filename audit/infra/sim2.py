@@ -1,7 +1,7 @@
 """Extended simulator for the audit (copy of tbt.sim._run with options; the original is untouched).
 
 With all options at their defaults, the result is IDENTICAL to that of tbt.sim.simulate (see
-audit/check_sim2_regression.py). Options:
+audit/sim/check_sim2_regression.py). Options:
 
   carry_loss   : carries over losses from previous years (Law 14,754/2023)
   cash_ret     : daily return on cash (Series by date), applied to the cash balance

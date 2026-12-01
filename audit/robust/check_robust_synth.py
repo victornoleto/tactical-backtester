@@ -1,15 +1,15 @@
 """tbt/robust.py, synthetic markets: strategy years × benchmark years (H1) and the 0.94 factor (H8).
 
-    python -m audit.check_robust_synth
+    python -m audit.robust.check_robust_synth
 
 Part 1 demonstrates the problem with a "strategy" that is QQQ's own buy & hold.
-Part 2 recomputes the tables of section 7 of the REPORT from the CSVs already saved in output/robustness/
+Part 2 recomputes the tables of section 7 of the REPORT from the CSVs already saved in output/robust/
 (no need to rerun the Monte Carlo: the fix is a change of exponent).
 """
-from audit._common import h, np, panels, pd, report
+from audit.infra._common import h, np, panels, pd, report
 
 from tbt import robust as rb
-from scripts.robustness import SPECS, Spec
+from scripts.robust.robustness import SPECS, Spec
 
 TAX = 0.15
 YEARS, WARM = 10, 300
@@ -69,7 +69,7 @@ with report("check_robust_synth"):
     h("2. Section 7 tables of the REPORT recomputed (before × after), 20-day blocks")
     rows_o, rows_n = {}, {}
     for key, sp in SPECS.items():
-        o, n = tables(pd.read_csv(f"output/robustness/{key}_synth.csv"))
+        o, n = tables(pd.read_csv(f"output/robust/{key}_synth.csv"))
         rows_o[sp["name"][:24]], rows_n[sp["name"][:24]] = o, n
     fmt = lambda d: pd.DataFrame(d).T.map(lambda v: f"{v:.1%}")  # noqa: E731
     print("BEFORE (as in the REPORT; column 'Synthetic P(> B&H)'):")
@@ -80,7 +80,7 @@ with report("check_robust_synth"):
     h("3. Same, 120-day blocks (table 'synthetic markets with long blocks')")
     rows_o, rows_n = {}, {}
     for key, sp in SPECS.items():
-        o, n = tables(pd.read_csv(f"output/robustness/{key}_synth120.csv"))
+        o, n = tables(pd.read_csv(f"output/robust/{key}_synth120.csv"))
         rows_o[sp["name"][:24]], rows_n[sp["name"][:24]] = o, n
     print("BEFORE:")
     print(fmt(rows_o).to_string())

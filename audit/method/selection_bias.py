@@ -1,8 +1,8 @@
 """Selection bias: how the shortlist and Blend 4 were chosen and what that does to the "OOS".
 
-    python -m audit.selection_bias
+    python -m audit.method.selection_bias
 
-A. The screening score includes the OOS Sharpe (scripts/composer_screen.py:127).
+A. The screening score includes the OOS Sharpe (scripts/composer/composer_screen.py:127).
 B. Does the procedure "pick by backtest up to T and trade afterwards" work? (universe, only symphonies
    whose last edit is before T, so the following period is out of the author's sample AND ours)
 C. Where Blend 4 ranks among all possible 4-blends of the same candidate set.
@@ -11,10 +11,10 @@ D. Robustness to the start year: Blend 4 and Simple S&P 500 × QQQ.
 import itertools
 import warnings
 
-from audit._common import OUT, h, np, panels, pd, report
+from audit.infra._common import OUT, h, np, panels, pd, report
 
 from tbt.sim import simulate
-from scripts.robustness import SPECS, Spec
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 SHORT = {"LLhJx8LRrg0HkU7B70ce": "Simple S&P 500", "2cuimtTihBBpJgf7FSis": "Pop Bot", "Jz4pndF9A7Ytw28L6N5M": "Beat V2",
@@ -30,7 +30,7 @@ def sh(r):
 if __name__ == "__main__":
     with report("selection_bias"):
         h("A. Screening score: with and without the OOS Sharpe")
-        df = pd.read_csv("output/composer_screen_all.csv")
+        df = pd.read_csv("output/composer/composer_screen_all.csv")
         df = df[df["error"].isna()]
         full = pd.to_datetime(df["start"]) <= pd.Timestamp("2012-01-03") + pd.Timedelta(days=10)
         df = df.assign(full_window=full & (df["n_if"] > 0) & (df["net_maxdd"] >= -0.5))
@@ -55,7 +55,7 @@ if __name__ == "__main__":
               + " · ".join(f"{SHORT[i]} {(jc.oos_net_sharpe < v).mean():.0%}" for i, v in zip(s.id, s.oos_net_sharpe)))
 
         h("B. Pick by backtest up to T and trade afterwards: does it work? (full universe, gross, close→open)")
-        from audit._common import universe_returns
+        from audit.infra._common import universe_returns
         R = universe_returns()
         meta = pd.read_csv(OUT / "oos_fix.csv").set_index("id")
         meta = meta[meta.get("error").isna()] if "error" in meta else meta
@@ -83,9 +83,9 @@ if __name__ == "__main__":
         print("=> read it like this: whoever had the best Sharpe up to T (and was not edited afterwards) returned the following after T ...")
 
         h("C. Blend 4 among all 4-blends of the candidate set (top 30 of the screening)")
-        top = pd.read_csv("output/composer_screen_top.csv")
+        top = pd.read_csv("output/composer/composer_screen_top.csv")
         rets, oos_dates = {}, {}
-        from audit._common import COMPOSER, catalog
+        from audit.infra._common import COMPOSER, catalog
         import json
         from tbt.composer import Symphony
         cat = catalog()

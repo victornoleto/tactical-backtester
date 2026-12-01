@@ -1,6 +1,6 @@
 """Look-ahead and warm-up in the Composer interpreter and in the native strategies.
 
-    python -m audit.check_lookahead
+    python -m audit.composer.check_lookahead
 
 1. Truncation: weights computed with data only up to t must equal the weights at t computed with the
    full history. If any future data is used, the equality breaks.
@@ -9,11 +9,11 @@
 import json
 import warnings
 
-from audit._common import COMPOSER, h, np, panels, pd, report
+from audit.infra._common import COMPOSER, h, np, panels, pd, report
 
 from tbt.composer import Symphony
 from tbt.sim import simulate
-from scripts.robustness import SPECS, Spec
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 
@@ -39,7 +39,7 @@ with report("check_lookahead"):
         print(f"{sp['name'][:40]:40s} dates with different weights: {bad}/{n}")
 
     h("1b. Truncation: random sample of 60 symphonies from the universe (includes filter, inverse-vol, groups, periodic)")
-    full = pd.read_csv("output/composer_screen_full.csv")
+    full = pd.read_csv("output/composer/composer_screen_full.csv")
     ok = full[full["error"].isna() & (full["nodes"] <= 400)]
     tot_bad, tot_n, fails = 0, 0, []
     for sid in ok.sample(60, random_state=1)["id"]:

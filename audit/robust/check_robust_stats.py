@@ -1,18 +1,18 @@
 """tbt/robust.py: permutation test, PSR/DSR and bootstrap. What does each REPORT number actually guarantee?
 
-    python -m audit.check_robust_stats
+    python -m audit.robust.check_robust_stats
 """
 import json
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 from statistics import NormalDist
 
-from audit._common import COMPOSER, OUT, h, np, panels, pd, report
+from audit.infra._common import COMPOSER, OUT, h, np, panels, pd, report
 
 from tbt import robust as rb
 from tbt.composer import Symphony
 from tbt.sim import simulate
-from scripts.robustness import SPECS, Spec
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 N_ = NormalDist()
@@ -107,7 +107,7 @@ if __name__ == "__main__":
         print(f"Bonferroni for the choice among 395 candidates would require p <  {0.05/395:.5f}: unattainable with 300 permutations.")
 
         h("2. Permutation: does the test tell the chosen from the NOT chosen?")
-        scr = pd.read_csv("output/composer_screen_all.csv")
+        scr = pd.read_csv("output/composer/composer_screen_all.csv")
         scr = scr[scr["error"].isna() & (scr["n_if"] > 0)]
         scr = scr[pd.to_datetime(scr["start"]) <= pd.Timestamp("2012-01-13")]
         short = {v["ids"][0] for k, v in SPECS.items() if k != "blend"}
@@ -137,8 +137,8 @@ if __name__ == "__main__":
 
         # ------------------------------------------------------------------ PSR / DSR
         h("4. DSR: sensitivity to N and to the variance of the trial Sharpes")
-        tr395 = pd.read_csv("output/composer_screen_all.csv")["net_sharpe"].dropna().to_numpy()
-        fullc = pd.read_csv("output/composer_screen_full.csv")
+        tr395 = pd.read_csv("output/composer/composer_screen_all.csv")["net_sharpe"].dropna().to_numpy()
+        fullc = pd.read_csv("output/composer/composer_screen_full.csv")
         tr_full = fullc.loc[fullc["error"].isna(), "net_sharpe"].dropna().to_numpy()
         print(f"Screening Sharpes (n={len(tr395)}): std {tr395.std(ddof=1):.3f} · universe (n={len(tr_full)}): std {tr_full.std(ddof=1):.3f}")
         rows, rets = [], {}
@@ -203,7 +203,7 @@ if __name__ == "__main__":
         print("\nThe REPORT's P(beat QQQ over 10 years) compares the strategy AFTER TAX × QQQ PRE-TAX. With QQQ taxed at liquidation:")
         rows = []
         for key, sp in SPECS.items():
-            bt = pd.read_csv(f"output/robustness/{key}_boot10.csv", header=[0, 1])
+            bt = pd.read_csv(f"output/robust/{key}_boot10.csv", header=[0, 1])
             s_c, q_c = bt[("strategy after tax", "cagr")], bt[("QQQ", "cagr")]
             tot = (1 + q_c) ** 10
             q_liq = (tot - 0.15 * np.maximum(tot - 1, 0)) ** 0.1 - 1

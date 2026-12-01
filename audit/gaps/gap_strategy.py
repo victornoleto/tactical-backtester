@@ -1,6 +1,6 @@
 """Real walk-forward of simple rules and a strategy built from first principles.
 
-    python -m audit.gap_strategy
+    python -m audit.gaps.gap_strategy
 
 Part A: family of 128 rules (SPY trend + buy-the-dip by RSI, QQQ or QLD, protection in SHY).
          The parameters are re-chosen every N years using past data only (a true walk-forward).
@@ -12,13 +12,13 @@ import itertools
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 
-from audit._common import OUT, h, np, panels, pd, report
+from audit.infra._common import OUT, h, np, panels, pd, report
 
 from tbt import indicators as ind
 from tbt import robust as rb
 from tbt.sim import simulate
-from audit.rf_costs import rf_series
-from scripts.robustness import SPECS, Spec
+from audit.method.rf_costs import rf_series
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 T0 = pd.Timestamp("2007-07-05")

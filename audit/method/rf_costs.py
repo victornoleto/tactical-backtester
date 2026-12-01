@@ -1,16 +1,16 @@
 """Sharpe with a risk-free rate, cash at 0%, realistic costs and a fair comparison with buy & hold.
 
-    python -m audit.rf_costs
+    python -m audit.method.rf_costs
 """
 import json
 import warnings
 
-from audit._common import COMPOSER, OUT, h, np, panels, pd, report, universe_returns
+from audit.infra._common import COMPOSER, OUT, h, np, panels, pd, report, universe_returns
 
 from tbt.composer import Symphony
 from tbt.sim import simulate
-from audit.sim2 import simulate2
-from scripts.robustness import SPECS, Spec
+from audit.infra.sim2 import simulate2
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 # 3-month T-bill, approximate annual average, for dates before BIL (05/30/2007)
@@ -84,7 +84,7 @@ if __name__ == "__main__":
         print(f"n={n} · rf=0: {a / n:.1%} · in excess of the T-bill: {b / n:.1%}")
 
         h("3. Cash at 0%: how much weight is left unallocated? (sample of 300 universe symphonies + shortlist)")
-        full = pd.read_csv("output/composer_full_ok.csv")
+        full = pd.read_csv("output/composer/composer_full_ok.csv")
         un = []
         for sid in full.sample(300, random_state=3)["id"]:
             sym = Symphony(json.load(open(COMPOSER / f"{sid}_symphony.json", encoding="utf-8")))

@@ -1,7 +1,7 @@
 """Proof that the audit changed nothing outside audit/.
 
-    python -m audit.manifest save     # saves audit/out/manifest_before.json (run once, before everything)
-    python -m audit.manifest check    # compares the current state with the saved one
+    python -m audit.infra.manifest save     # saves audit/out/manifest_before.json (run once, before everything)
+    python -m audit.infra.manifest check    # compares the current state with the saved one
 
 Code and documents: SHA-256 hash. data/ and output/: (size, mtime) of each file (there are thousands).
 The `.env` enters with size and mtime only; the content is never read.
@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 P = ROOT / "audit" / "out" / "manifest_before.json"
 HASHED = ["tbt", "scripts", "tests"]
 HASHED_FILES = ["README.md", "pyproject.toml", "uv.lock", ".gitignore"]

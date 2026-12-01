@@ -1,8 +1,8 @@
 """tbt/engine.py × tbt/sim.py: consistency, negative weights, sum > 1, delay, empty portfolio.
 
-    python -m audit.check_engine_vs_sim
+    python -m audit.sim.check_engine_vs_sim
 """
-from audit._common import h, np, pd, report
+from audit.infra._common import h, np, pd, report
 
 from tbt.engine import backtest
 from tbt.sim import simulate

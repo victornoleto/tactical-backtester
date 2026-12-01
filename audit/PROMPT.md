@@ -36,11 +36,11 @@ author (another model) may have made mistakes and tends to confirm its own hypot
 | `tbt/robust.py` | Stationary bootstrap, synthetic markets, block permutation, PSR/DSR, regimes |
 | `tbt/optimize.py` | Grid search, IS/OOS split, walk-forward |
 | `tbt/report.py`, `tbt/simreport.py` | Charts and HTML |
-| `scripts/composer_screen.py` | Screening (eval / validate / report / report_full) |
-| `scripts/composer_manual.py` | "QQQ Since Jan 2007" symphony: as is × manual × simplified |
-| `scripts/robustness.py` | Robustness battery of the shortlist + "Blend 4" |
-| `scripts/near_close.py` | 15:45 signal → MOC test |
-| `scripts/oos_decay.py` | Historical Sharpe × post-publication Sharpe on the full universe |
+| `scripts/composer/composer_screen.py` | Screening (eval / validate / report / report_full) |
+| `scripts/composer/composer_manual.py` | "QQQ Since Jan 2007" symphony: as is × manual × simplified |
+| `scripts/robust/robustness.py` | Robustness battery of the shortlist + "Blend 4" |
+| `scripts/robust/near_close.py` | 15:45 signal → MOC test |
+| `scripts/composer/oos_decay.py` | Historical Sharpe × post-publication Sharpe on the full universe |
 | `tests/` | 31 tests (`uv run pytest -q`) |
 
 **Environment:** Python 3.14, `.venv` created with `uv sync`. Run the code with `uv run python`. Use
@@ -80,7 +80,7 @@ Verify each item with code or a minimal test, not just by reading.
   - time zone and date of Alpaca's daily bars (risk of a one-day shift);
   - consistency between the dividend adjustments of the two sources;
   - tickers with gaps in their history.
-- **`scripts/near_close.py`:**
+- **`scripts/robust/near_close.py`:**
   - scale of the intraday price (Alpaca 15 min) against the spliced daily close (a comment says that
     the normalization was **not** implemented);
   - 700-bar window (does the RSI warm-up change the signals?);
@@ -136,7 +136,7 @@ organization, duplication between `engine.py` and `sim.py`, missing tests and fr
 
 ## Rules
 - **Do not change existing files.** Write verification scripts in a new folder `audit/` (for
-  example, `audit/check_sim_timing.py`) and run them.
+  example, `audit/sim/check_sim_timing.py`) and run them.
 - Use the cached data. Do not call the Composer, testfol.io or Alpaca APIs.
 - For each finding, **show the evidence**: the code excerpt (`file:line`), the command that
   reproduces the problem and the output. Do not report unverified suspicions as bugs; mark them as

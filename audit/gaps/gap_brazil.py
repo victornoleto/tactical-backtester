@@ -1,18 +1,18 @@
-"""Gaps for the Brazilian investor, measured in the extended simulator (audit/sim2.py):
+"""Gaps for the Brazilian investor, measured in the extended simulator (audit/infra/sim2.py):
 dividend withholding, tax computed in reais (PTAX), loss carry-over and whole shares.
 
-    python -m audit.gap_brazil
+    python -m audit.gaps.gap_brazil
 
-Extra data in audit/data/ (downloaded by audit/fetch_extra.py): PTAX and yfinance without dividend adjustment.
+Extra data in audit/data/ (downloaded by audit/gaps/fetch_extra.py): PTAX and yfinance without dividend adjustment.
 The SIGNALS are always the project's (adjusted prices in cache); only the execution/accounting changes.
 """
 import warnings
 
-from audit._common import OUT, ROOT, h, np, panels, pd, report
+from audit.infra._common import OUT, ROOT, h, np, panels, pd, report
 
 from tbt.sim import simulate
-from audit.sim2 import simulate2, summary
-from scripts.robustness import SPECS, Spec
+from audit.infra.sim2 import simulate2, summary
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 YF = ROOT / "audit" / "data" / "yf"

@@ -1,6 +1,6 @@
 """Missing tests: White Reality Check / Hansen SPA on the universe and an interest-rate regime analysis.
 
-    python -m audit.stats_extra
+    python -m audit.method.stats_extra
 
 Reality Check (White, 2000) and SPA (Hansen, 2005): "does the BEST of N strategies beat the benchmark, or is it just the
 maximum of N draws?". Daily performance measure relative to QQQ, risk-adjusted:
@@ -9,12 +9,12 @@ Stationary bootstrap (blocks of ~20 days) resampling the DATES, the same for all
 """
 import warnings
 
-from audit._common import OUT, h, np, panels, pd, report, universe_returns
+from audit.infra._common import OUT, h, np, panels, pd, report, universe_returns
 
 from tbt import robust as rb
 from tbt.sim import simulate
-from audit.rf_costs import rf_series
-from scripts.robustness import SPECS, Spec
+from audit.method.rf_costs import rf_series
+from scripts.robust.robustness import SPECS, Spec
 
 warnings.filterwarnings("ignore")
 

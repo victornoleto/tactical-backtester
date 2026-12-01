@@ -1,12 +1,12 @@
 """sim2 with default options must be identical to tbt.sim.simulate (prerequisite for using sim2).
 
-    python -m audit.check_sim2_regression
+    python -m audit.sim.check_sim2_regression
 """
-from audit._common import h, np, panels, pd, report
+from audit.infra._common import h, np, panels, pd, report
 
 from tbt.sim import simulate
-from audit.sim2 import simulate2
-from scripts.robustness import SPECS, Spec
+from audit.infra.sim2 import simulate2
+from scripts.robust.robustness import SPECS, Spec
 
 
 def cmp(a, b, lab):

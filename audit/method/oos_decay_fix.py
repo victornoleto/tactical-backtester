@@ -3,8 +3,8 @@
   (b) strategy with annual tax × QQQ pre-tax                  -> here: gross × gross and liquidated × liquidated
   (c) nothing is stored for joint tests                    -> here: gross daily returns of all of them
 
-    python -m audit.oos_decay_fix run        # ~1,650 symphonies, processes in parallel (long)
-    python -m audit.oos_decay_fix report     # tables (fast)
+    python -m audit.method.oos_decay_fix run        # ~1,650 symphonies, processes in parallel (long)
+    python -m audit.method.oos_decay_fix report     # tables (fast)
 
 Outputs: audit/out/oos_fix.csv, audit/out/universe_returns.npz
 """
@@ -16,7 +16,7 @@ import time
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 
-from audit._common import COMPOSER, OUT, catalog, h, np, panels, pd, report
+from audit.infra._common import COMPOSER, OUT, catalog, h, np, panels, pd, report
 
 warnings.filterwarnings("ignore")
 COMMON_START = pd.Timestamp("2012-01-03")
@@ -70,7 +70,7 @@ def one(args):
 
 def cmd_run(jobs: int = 8):
     cat = catalog()
-    ok = pd.read_csv("output/composer_full_ok.csv")
+    ok = pd.read_csv("output/composer/composer_full_ok.csv")
     todo = [(sid, pd.Timestamp(cat[sid]["last_semantic_update_at"], unit="ms").normalize().isoformat())
             for sid in ok["id"] if cat[sid].get("last_semantic_update_at")]
     print(f"{len(todo)} symphonies", flush=True)
@@ -108,7 +108,7 @@ def liq(total, tax=TAX):
 
 def cmd_report():
     df = pd.read_csv(OUT / "oos_fix.csv")
-    old = pd.read_csv("output/oos_decay.csv")
+    old = pd.read_csv("output/composer/oos_decay.csv")
     q = qqq_stats()
     qr = q.pct_change()
     with report("oos_decay_fix"):
