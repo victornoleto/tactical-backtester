@@ -1,8 +1,8 @@
 # 55 GDE / 45 RSST core portfolio with an M4UX sleeve
 
-*The numbers are produced by `scripts/portfolio_m4ux.py` and `scripts/portfolio_m4ux_report.py`
+*The numbers are produced by `scripts/portfolio/portfolio_m4ux.py` and `scripts/portfolio/portfolio_m4ux_report.py`
 (1 min + 30 s); the second one writes a plain version of this report to
-`output/portfolio_m4ux/REPORT.md`. Sections 1-10 are the full generated report; section 11 holds
+`output/portfolio/m4ux/REPORT.md`. Sections 1-10 are the full generated report; section 11 holds
 the reading notes and the recommendation.*
 
 Simulation from 1988 to Nov 2026: 10,000 initial + 1,000 per month, 15% tax, 5 bps cost,
@@ -297,7 +297,7 @@ drawdowns of the two sides do not coincide: the pure core has its trough in 2008
 
 > **Note (2026-11-30):** the tables in this section (11.1 and 11.2) are from the previous M4UX
 > (QLD + TQQQ). The current M4UX uses only TQQQ and changes each number by up to 0.3 p.p.; the
-> CSVs and figures in `output/portfolio_m4ux/` are already on the new version.
+> CSVs and figures in `output/portfolio/m4ux/` are already on the new version.
 
 **Result: a sleeve of 10% to 30% in M4UX improves the core portfolio's return, Sharpe and drawdown
 in every starting period tested. Among the contribution and rebalancing rules that keep the sleeve
@@ -358,6 +358,10 @@ Reading:
 
 ### 11.3 Recommendation
 
+> **Final decision:** the portfolio uses a **30%** sleeve (band 25%-35%), not the 20% below: it earns about 2
+> p.p. more a year for the same max drawdown (−35% against −34%, section 3). See
+> [`06-final-portfolio.md`](06-final-portfolio.md).
+
 Target sleeve of **20%** (the one with the smallest drawdown; 30% earns more and passes less in
 the bootstrap).
 
@@ -401,4 +405,4 @@ January" gives the same result within the noise.
 
 `sweep_sleeve.csv`, `sweep_windows_10y.csv`, `windows_10y.csv`, `monte_carlo.csv`,
 `return_by_year.csv`, `rules.csv`, `pairs.csv`, `sleeve_by_period.csv` and the figures
-`m4ux_f01` to `m4ux_f11`, all in `output/portfolio_m4ux/`.
+`m4ux_f01` to `m4ux_f11`, all in `output/portfolio/m4ux/`.

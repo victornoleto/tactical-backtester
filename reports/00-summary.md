@@ -435,9 +435,10 @@ Target of 25%, band of ±5 p.p., leveraged Blend 4, after tax (section 9.10):
 - **`04-brazilian-investor.md`:** measured in reais, the portfolio's drawdown is smaller than in
   dollars. The best fixed income for a third bucket is IMA-B 5 (ETF B5P211); Treasuries (IEF, ZROZ)
   worsen the portfolio in reais.
-- **`05-daily-signal-validation.md`:** `scripts/blend4_today.py` (day's allocation of Blend 4; options
+- **`05-daily-signal-validation.md`:** `scripts/signal/blend4_today.py` (day's allocation of Blend 4; options
   `--date`, `--normal`, `--json`) shows 0 divergences against the full calculation and against the
-  study's backtest over 1,988 trading days.
+  study's backtest over 1,988 trading days. `scripts/signal/m4ux_today.py` (the M4UX sleeve, with `--share` for the
+  sleeve band) passes the same checks against `scripts/blend4/m4ux.py`.
 - **`06-final-portfolio.md`:** the final decision. 70% core (55 GDE / 45 RSST) + 30% M4UX, kept at 30% with a
   5 p.p. band; 30% was picked because it keeps the max drawdown at or below the core's (1988-2026, pre-tax:
   23.3% IRR, Sharpe 0.88, max drawdown −36%, against 15.3%, 0.65 and −47% for the core alone).

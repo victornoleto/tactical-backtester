@@ -1,6 +1,6 @@
 # Final portfolio: 55 GDE / 45 RSST core with a 30% M4UX sleeve
 
-*Produced by `scripts/final_portfolio.py` (`data`, `figs`, `report`; `data` takes about 4 minutes); CSVs in `output/final_portfolio/`. It follows the [full study](01-full-study.md), where I re-ran ~2,000 public Composer strategies with realistic execution, the [Blend 4 optimization](02-blend4-optimization.md) that produced M4UX, and the [core portfolio with an M4UX sleeve](03-core-portfolio-m4ux.md), which models taxes. Those were about which rules survive and how the sleeve behaves after tax. This report is about the single portfolio I ended up running.*
+*Produced by `scripts/portfolio/final_portfolio.py` (`data`, `figs`, `report`; `data` takes about 4 minutes); CSVs in `output/portfolio/final/`. It follows the [full study](01-full-study.md), where I re-ran ~2,000 public Composer strategies with realistic execution, the [Blend 4 optimization](02-blend4-optimization.md) that produced M4UX, and the [core portfolio with an M4UX sleeve](03-core-portfolio-m4ux.md), which models taxes. Those were about which rules survive and how the sleeve behaves after tax. This report is about the single portfolio I ended up running.*
 
 ## Summary
 

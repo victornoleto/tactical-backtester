@@ -165,7 +165,7 @@ appeared during the fixing, also fixed.
 | # | Where | What was wrong | Effect on the report |
 |---|---|---|---|
 | B1 | `tbt/robust.py` | In the synthetic markets, the strategy was annualized over 9.66 years and buy & hold over 10; "B&H after tax" was B&H × 0.94 | The chance of Blend 4 beating QQQ in the 20-day synthetics drops from 33% to 23%; Anti-chop's, from 82% to 74% |
-| B2 | `scripts/robustness.py`, `composer_screen.py`, `composer_manual.py`, `near_close.py` | Prices were cut at the first common day **before** computing the indicators; RSI and long averages started without warm-up | Pop Bot (200-day RSI): after-tax CAGR from 18.9% to 21.2% and pre-2012 holdout from 15.6% to 29.5%. Blend 4: holdout from 23.2% to 27.8% |
+| B2 | `scripts/robust/robustness.py`, `composer_screen.py`, `composer_manual.py`, `near_close.py` | Prices were cut at the first common day **before** computing the indicators; RSI and long averages started without warm-up | Pop Bot (200-day RSI): after-tax CAGR from 18.9% to 21.2% and pre-2012 holdout from 15.6% to 29.5%. Blend 4: holdout from 23.2% to 27.8% |
 | B3 | `tbt/sim.py` | A missing close made the position worth zero that day | Latent in the shortlist; affected tickers with gaps in the universe |
 | B4 | `tbt/sim.py` | `simulate()` crashed if the rule never invested | — |
 | B5 | `tbt/sim.py` | Negative weights or weights summing to more than 1 passed without warning | Now raise an error |
@@ -178,8 +178,8 @@ appeared during the fixing, also fixed.
 | B12 | `REPORT.md` | Factual errors (SPLG became **SPYM** on 2025-10-31, counts) | Fixed |
 | new | `tbt/robust.py` | The perturbation test did not touch windows stored in the `fn-params` format: FDN vs XLU had 100 identical "variants" | Perturbation redone for all |
 | new | `tbt/composer.py` | Tickers written as `BRK/B` or `EQUITIES::X//USD` were not recognized | The successfully evaluated universe rises from 1,902 to 2,036 |
-| new | `scripts/near_close.py` | The 15:45 signal was computed over a 700-bar window, in which a 200-day RSI does not converge; part of the "days with a different signal" was just that | 3,000-bar window; section 4.3 table redone |
-| new | `scripts/composer_screen.py` | The screening score included the **out-of-sample** Sharpe, so the shortlist's "OOS" was not out of sample with respect to our choice | Score redone without the OOS (section 6); the OOS columns remain, with this warning |
+| new | `scripts/robust/near_close.py` | The 15:45 signal was computed over a 700-bar window, in which a 200-day RSI does not converge; part of the "days with a different signal" was just that | 3,000-bar window; section 4.3 table redone |
+| new | `scripts/composer/composer_screen.py` | The screening score included the **out-of-sample** Sharpe, so the shortlist's "OOS" was not out of sample with respect to our choice | Score redone without the OOS (section 6); the OOS columns remain, with this warning |
 
 Method changes, applied in all tables:
 - **Strategy and QQQ always on the same window and the same tax basis** (pre-tax × pre-tax; after
@@ -616,7 +616,7 @@ p.p. on buy-and-hold QQQ. The more the strategy turns over and profits, the more
 ### 6.2 How much the tax simplifications weigh (scenarios for the Brazilian investor)
 
 The base rule computes tax in dollars, treats dividends as capital gain and does not offset losses.
-I measured each deviation (`output/brazil_tax_scenarios.csv`), in p.p. of after-tax CAGR per year:
+I measured each deviation (`output/robust/brazil_tax_scenarios.csv`), in p.p. of after-tax CAGR per year:
 
 | Scenario | Blend 4 | Simple S&P 500 | FDN vs XLU | Blend 3x A | Blend 3x C |
 |---|---|---|---|---|---|
@@ -640,7 +640,7 @@ I measured each deviation (`output/brazil_tax_scenarios.csv`), in p.p. of after-
 
 ## 7. Robustness battery and projection into the future
 
-For each strategy in the shortlist (`output/robustness/<strategy>.html`):
+For each strategy in the shortlist (`output/robust/<strategy>.html`):
 
 1. **Delay and cost:** close, close→open, next day's close and next day's open, with costs from 0
    to 50 bps.
@@ -815,15 +815,15 @@ after:
 backtest, only with a shorter window. It is exactly what the Reality Check above measures: with
 1,241 trials, a list of "bests" like this appears by chance. They are **candidates to follow**
 (paper trading), not to trade. Note that two of them beat QQQ on Sharpe and **lose on return** (they
-sit in cash for long stretches). The full rankings are in `output/composer_full_top_close.csv`,
-`output/composer_full_top_open.csv`, `output/oos_decay.csv` and `output/oos_decay_best.csv`.
+sit in cash for long stretches). The full rankings are in `output/composer/composer_full_top_close.csv`,
+`output/composer/composer_full_top_open.csv`, `output/composer/oos_decay.csv` and `output/composer/oos_decay_best.csv`.
 
 ---
 
 ## 9. 3x variants and total portfolio
 
-Full report, with all the tables: **`output/leveraged_3x.html`**. Individual report for each
-variant (delay × cost, regimes, tax by year, orders): `output/leveraged_3x/<variant>.html`.
+Full report, with all the tables: **`output/portfolio/leveraged_3x/leveraged_3x.html`**. Individual report for each
+variant (delay × cost, regimes, tax by year, orders): `output/portfolio/leveraged_3x/<variant>.html`.
 
 ### 9.1 What was tested
 
@@ -1261,7 +1261,7 @@ recommendation.
 | B | 30% RSST, 30% GDE, 20% SPMO, 20% AVUV |
 | C | 20% RSST, 10% RSSY, 20% GDE, 10% RSSX, 25% SPMO, 15% AVUV |
 
-Interactive report: `output/core_portfolio.html` (script `scripts/core_portfolio.py`).
+Interactive report: `output/portfolio/core/core_portfolio.html` (script `scripts/portfolio/core_portfolio.py`).
 
 **How it was measured, and its limit.** These funds are new: GDE is from 2022, RSST from 2023, RSSY
 from 2024, RSSX from 2025. Before launch, I rebuilt each from its components (return = sum of the
@@ -1446,7 +1446,7 @@ The measure is the **telltale**: the strategy's equity divided by the benchmark'
 SPY), starting at 1. Above 1 the strategy is ahead; a rising line means it is winning over that
 stretch.
 
-Script: `scripts/telltale.py`. Outputs in `output/telltale/`.
+Script: `scripts/portfolio/telltale.py`. Outputs in `output/portfolio/telltale/`.
 
 #### How it was measured
 
@@ -1633,7 +1633,7 @@ Chance of ending with more money than **QQQ**, pre-tax, ≈ 6-month blocks. In e
 | | Just hold TQQQ | 21 / 23% | 14 / 16% | 7 / 6% | 3 / 3% | 1 / 1% | 0 / 0% |
 
 With ≈ 1-month blocks and against SPY the numbers change by a few points
-(`output/telltale/mc.csv`).
+(`output/portfolio/telltale/mc.csv`).
 
 In the historical scenario, how much money (1987 sample, 10 years): Blend 4 ends with 1.6 times
 QQQ at the median and 0.7 times in the worst 5% of cases; the leveraged one, 4.3 times at the median
@@ -1877,45 +1877,45 @@ preferred.
 ```
 uv sync
 uv run python -m pytest -q                          # 67 tests
-uv run python -m scripts.run --list                 # framework strategies
-uv run python -m scripts.composer_manual baeJiuASyGwMZGYRfQmn
-uv run python -m scripts.composer_screen eval|report [--universe all]
-uv run python -m scripts.composer_screen validate --cached-only
-uv run python -m scripts.oos_decay                  # before × after the edit, Reality Check
-uv run python -m scripts.robustness                 # full shortlist battery (~10 min)
-uv run python -m scripts.synth_blocks               # synthetic markets with long blocks
+uv run python -m scripts.tools.run --list                 # framework strategies
+uv run python -m scripts.composer.composer_manual baeJiuASyGwMZGYRfQmn
+uv run python -m scripts.composer.composer_screen eval|report [--universe all]
+uv run python -m scripts.composer.composer_screen validate --cached-only
+uv run python -m scripts.composer.oos_decay                  # before × after the edit, Reality Check
+uv run python -m scripts.robust.robustness                 # full shortlist battery (~10 min)
+uv run python -m scripts.robust.synth_blocks               # synthetic markets with long blocks
 uv run python -m scripts.data.fetch_intraday        # 15:45 price (Alpaca)
-uv run python -m scripts.near_close                 # 15:45 signal → MOC
-uv run python -m scripts.brazil_tax_scenarios       # tax in reais, dividends, loss offset
-uv run python -m scripts.make_report_figs           # figures 1–11 of this report
+uv run python -m scripts.robust.near_close                 # 15:45 signal → MOC
+uv run python -m scripts.robust.brazil_tax_scenarios       # tax in reais, dividends, loss offset
+uv run python -m scripts.tools.make_report_figs           # figures 1–11 of this report
 
 # 3x variants and total portfolio (section 9)
-uv run python -m scripts.robustness --only fdn_xlu yypt tqqq_ftlt xlu_jnk blend3x_a blend3x_b blend3x_c blend_lev blend --out output/leveraged_3x
-uv run python -m scripts.synth_blocks fdn_xlu yypt tqqq_ftlt xlu_jnk blend3x_a blend3x_b blend3x_c blend_lev blend --out output/leveraged_3x
-uv run python -m scripts.leveraged_3x modes         # three execution modes
-uv run python -m scripts.leveraged_3x ext           # 2008 with simulated 3x ETFs
-uv run python -m scripts.leveraged_3x shares        # whole shares and minimum commission
-uv run python -m scripts.leveraged_3x port          # total portfolio (default 70/20/10 core)
-uv run python -m scripts.leveraged_3x port --core "VOO=0.6,BND=0.3,GLD=0.1"   # with another core
-uv run python -m scripts.leveraged_3x portmodes     # execution modes on the total portfolio
-uv run python -m scripts.leveraged_3x html          # figures 12–16 and output/leveraged_3x.html
+uv run python -m scripts.robust.robustness --only fdn_xlu yypt tqqq_ftlt xlu_jnk blend3x_a blend3x_b blend3x_c blend_lev blend --out output/portfolio/leveraged_3x
+uv run python -m scripts.robust.synth_blocks fdn_xlu yypt tqqq_ftlt xlu_jnk blend3x_a blend3x_b blend3x_c blend_lev blend --out output/portfolio/leveraged_3x
+uv run python -m scripts.portfolio.leveraged_3x modes         # three execution modes
+uv run python -m scripts.portfolio.leveraged_3x ext           # 2008 with simulated 3x ETFs
+uv run python -m scripts.portfolio.leveraged_3x shares        # whole shares and minimum commission
+uv run python -m scripts.portfolio.leveraged_3x port          # total portfolio (default 70/20/10 core)
+uv run python -m scripts.portfolio.leveraged_3x port --core "VOO=0.6,BND=0.3,GLD=0.1"   # with another core
+uv run python -m scripts.portfolio.leveraged_3x portmodes     # execution modes on the total portfolio
+uv run python -m scripts.portfolio.leveraged_3x html          # figures 12–16 and output/portfolio/leveraged_3x/leveraged_3x.html
 
 # total portfolio with the return stacked and factor ETF core (section 9.8)
-uv run python -m scripts.core_portfolio calib       # model of each ETF × real ETF, exposures
-uv run python -m scripts.core_portfolio port        # sleeve × rebalancing grid, risk, Monte Carlo
-uv run python -m scripts.core_portfolio contrib     # allocation through monthly contributions
-uv run python -m scripts.core_portfolio html        # output/core_portfolio.html
+uv run python -m scripts.portfolio.core_portfolio calib       # model of each ETF × real ETF, exposures
+uv run python -m scripts.portfolio.core_portfolio port        # sleeve × rebalancing grid, risk, Monte Carlo
+uv run python -m scripts.portfolio.core_portfolio contrib     # allocation through monthly contributions
+uv run python -m scripts.portfolio.core_portfolio html        # output/portfolio/core/core_portfolio.html
 
 # telltale (strategy ÷ benchmark) and rebalancing (sections 9.9 and 9.10)
-uv run python -m scripts.telltale check             # proxies and models × real ETFs
-uv run python -m scripts.telltale build             # runs the strategies since 1987
-uv run python -m scripts.telltale roll              # rolling windows of 3 to 30 years and every start × end pair
-uv run python -m scripts.telltale mc                # Monte Carlo per horizon
-uv run python -m scripts.telltale edge              # how much of the edge has to survive
-uv run python -m scripts.telltale stats             # return and drawdown over the long history
-uv run python -m scripts.telltale port              # 55 GDE / 45 RSST portfolio + sleeve against QQQ and SPY
-uv run python -m scripts.telltale rebal             # never × annual × band × annual + band
-uv run python -m scripts.telltale figs              # figures 17–22
+uv run python -m scripts.portfolio.telltale check             # proxies and models × real ETFs
+uv run python -m scripts.portfolio.telltale build             # runs the strategies since 1987
+uv run python -m scripts.portfolio.telltale roll              # rolling windows of 3 to 30 years and every start × end pair
+uv run python -m scripts.portfolio.telltale mc                # Monte Carlo per horizon
+uv run python -m scripts.portfolio.telltale edge              # how much of the edge has to survive
+uv run python -m scripts.portfolio.telltale stats             # return and drawdown over the long history
+uv run python -m scripts.portfolio.telltale port              # 55 GDE / 45 RSST portfolio + sleeve against QQQ and SPY
+uv run python -m scripts.portfolio.telltale rebal             # never × annual × band × annual + band
+uv run python -m scripts.portfolio.telltale figs              # figures 17–22
 ```
 
 **HTML reports** (in `output/`, self-contained): `core_portfolio.html`, `leveraged_3x.html` and

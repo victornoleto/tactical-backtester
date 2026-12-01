@@ -1,15 +1,15 @@
 """Day's allocation of the leveraged (or normal) Blend 4, with Alpaca data.
 
-    uv run python -m scripts.blend4_today                    # last closed trading day
-    uv run python -m scripts.blend4_today --date 2025-04-07  # as if it were that day's close
-    uv run python -m scripts.blend4_today --normal           # Blend 4 without leverage
-    uv run python -m scripts.blend4_today --json             # machine-readable output
+    uv run python -m scripts.signal.blend4_today                    # last closed trading day
+    uv run python -m scripts.signal.blend4_today --date 2025-04-07  # as if it were that day's close
+    uv run python -m scripts.signal.blend4_today --normal           # Blend 4 without leverage
+    uv run python -m scripts.signal.blend4_today --json             # machine-readable output
 
 Run after the close (16:00 ET). Downloads from Alpaca the adjusted daily history of the signal assets
 and returns, for the day: the asset of each rule and the condition that decided it, the target compared with the
 previous session's and, via the 5 p.p. band, whether there are orders for the next open.
 
-The rules are those in output/blend4/leveraged_blend4_rules.png: the four Composer trees
+The rules are those in output/blend4/diagram/leveraged_blend4_rules.png: the four Composer trees
 rewritten as lists in which the first true condition decides. Signals always use the original
 assets; the leveraged version only swaps the asset bought (QQQ→QLD, QLD→TQQQ, SPY→SSO).
 
@@ -50,12 +50,12 @@ ROWS = [
 
 
 # ---------------------------------------------------------------- data
-def download(start: str = "2016-01-01") -> pd.DataFrame:
+def download(start: str = "2016-01-01", tickers: list[str] = SIGNAL) -> pd.DataFrame:
     """Adjusted closes (dividends and splits) from Alpaca, only with sessions already closed."""
     if not has_alpaca():
         sys.exit("Missing ALPACA_API_KEY_ID / ALPACA_API_SECRET_KEY in .env")
-    bars = fetch_alpaca(SIGNAL, start=start)
-    C = pd.DataFrame({t: bars[t]["close"] for t in SIGNAL}).sort_index().dropna()
+    bars = fetch_alpaca(tickers, start=start)
+    C = pd.DataFrame({t: bars[t]["close"] for t in tickers}).sort_index().dropna()
     # During the session Alpaca already returns today's bar, still partial: drop it.
     now = datetime.now(ZoneInfo("America/New_York"))
     if len(C) and C.index[-1].date() == now.date() and (now.hour, now.minute) < (16, 15):

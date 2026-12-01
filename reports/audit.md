@@ -8,7 +8,7 @@ saved in `audit/out/<script>.txt`.*
 > project: B1-B12, the method changes of section 3 (score without the out-of-sample Sharpe,
 > comparison against QQQ on the same tax basis, Sharpe in excess of BIL, Reality Check) and the
 > options of section 4 (tax in reais, loss offsetting, dividends, whole shares, minimum
-> commission), which moved from `audit/sim2.py` into `tbt/sim.py`. `01-full-study.md` was rewritten
+> commission), which moved from `audit/infra/sim2.py` into `tbt/sim.py`. `01-full-study.md` was rewritten
 > with the new numbers and lists what changed. This document stays as it was: its "before" numbers
 > are those of the old report, kept in the pre-fix code and reports (kept in the private archive,
 > not in this repo). The scripts in `audit/` still run, but some "before" numbers no longer
@@ -17,11 +17,11 @@ saved in `audit/out/<script>.txt`.*
 How to reproduce any item (from the project root):
 
 ```
-uv run python -m audit.<script>
+uv run python -m audit.<folder>.<script>      # e.g. audit.sim.check_sim_tax (folders: section 8)
 ```
 
-The scripts block the network (`audit/_common.py`) and read only the cache. The single exception is
-`audit/fetch_extra.py`, which was authorized by the investor: it downloads PTAX (Central Bank) and
+The scripts block the network (`audit/infra/_common.py`) and read only the cache. The single exception is
+`audit/gaps/fetch_extra.py`, which was authorized by the investor: it downloads PTAX (Central Bank) and
 unadjusted prices with dividends (yfinance) into `audit/data/`. Composer, testfol.io and Alpaca
 were not called and the `.env` was not read.
 
@@ -87,7 +87,7 @@ crises.
 - **What happens:** the synthetic path has 2,519 returns on Monday-to-Friday business days, which
   cover 9.65 calendar years. The strategy is annualized by 9.65 and buy & hold by 10. With the same
   total return, 15% becomes 15.58% for the strategy.
-- **Reproduction:** `uv run python -m audit.check_robust_synth`
+- **Reproduction:** `uv run python -m audit.robust.check_robust_synth`
 
 ```
 'strategy' = 100% QQQ (should TIE with the QQQ B&H)
@@ -113,7 +113,7 @@ mean bias of the strategy's CAGR: 0.64 p.p./year
 +                       "P(beat B&H on CAGR after tax)": (df.cagr_after_tax > df.bench_cagr_after_tax).mean(),
 ```
 
-- **Impact** (recomputed from the CSVs in `output/robustness/`, without rerunning the Monte Carlo):
+- **Impact** (recomputed from the CSVs in `output/robust/`, without rerunning the Monte Carlo):
 
 | 120-day blocks | Median CAGR before → after | P(CAGR > B&H) before → after | P(after tax > B&H after tax) |
 |---|---|---|---|
@@ -132,16 +132,16 @@ changes the probability after correcting the years.
 
 ### B2. Indicators lose their warm-up: panel cut at the common start · **important**
 
-- **Where:** `scripts/robustness.py:85-88`, `scripts/composer_screen.py:42-45`,
-  `scripts/composer_manual.py:51-54`, `scripts/near_close.py:51` and `:23,32` (700-bar window).
+- **Where:** `scripts/robust/robustness.py:85-88`, `scripts/composer/composer_screen.py:42-45`,
+  `scripts/composer/composer_manual.py:51-54`, `scripts/robust/near_close.py:51` and `:23,32` (700-bar window).
 - **What happens:** the weights are computed over `C.loc[first:]`, where `first` is the first day on
   which all tickers have a price. Long indicators (RSI200, SMA200) restart from zero on that day,
   even for tickers with years of history. Composer does not do that: the official backtests in
   cache carry warnings such as "Window functions on Close price data for BND are not available
   until 2007-05-08" and start on the first possible day, with each indicator using the ticker's own
   history. RSI via `ewm(alpha=1/n)` keeps 27% of the seed's weight after 260 bars when n = 200.
-- **Reproduction:** `uv run python -m audit.check_composer_semantics` and `uv run python -m
-  audit.check_lookahead`
+- **Reproduction:** `uv run python -m audit.composer.check_composer_semantics` and `uv run python -m
+  audit.composer.check_lookahead`
 
 ```
 Reproduction of the TARGET allocation in 68 symphonies with an official backtest
@@ -165,7 +165,7 @@ V1 × V0: better in 45 · worse in 0 · equal in 23
 
   In `near_close.py`, replace `C.iloc[max(0, i - LOOKBACK):i + 1]` with `C.iloc[:i + 1]` over the
   full panel.
-- **Impact** (`uv run python -m audit.table61`, `uv run python -m audit.check_near_close`):
+- **Impact** (`uv run python -m audit.method.table61`, `uv run python -m audit.ohlc.check_near_close`):
 
 | | Report | Corrected |
 |---|---|---|
@@ -185,7 +185,7 @@ V1 × V0: better in 45 · worse in 0 · equal in 23
 ### B3. A missing close values the position at zero · minor (latent)
 
 - **Where:** `tbt/sim.py:174-176` (`np.nan_to_num(C[i])`).
-- **Reproduction:** `uv run python -m audit.check_sim_nan`
+- **Reproduction:** `uv run python -m audit.sim.check_sim_nan`
 
 ```
 close : [100.0, 101.0, nan, 103.0, 104.0, 105.0]
@@ -208,14 +208,14 @@ equity: [10000.0, 10100.0, 0.0, 10300.0, 10400.0, 10500.0]     max_dd = -100%
 
 - **Where:** `tbt/sim.py:203` drops columns with only zeros; with zero assets, `:95` raises
   `ValueError: zero-size array to reduction operation maximum`.
-- **Reproduction:** `uv run python -m audit.check_engine_vs_sim` (item 5). It showed up when testing
+- **Reproduction:** `uv run python -m audit.sim.check_engine_vs_sim` (item 5). It showed up when testing
   random rules; it should return a constant curve.
 - **Fix:** `np.abs(W[i] - last).max(initial=0.0)` on line 95, or an early return if `not tickers`.
 
 ### B5. Negative weights and a sum above 1 · minor (latent)
 
 - **Where:** `tbt/sim.py:131` (`min(sh[j], ...)`) and the absence of interest on negative cash.
-- **Reproduction:** `uv run python -m audit.check_engine_vs_sim` (items 3 and 4). With a target of
+- **Reproduction:** `uv run python -m audit.sim.check_engine_vs_sim` (items 3 and 4). With a target of
   −50% in B, `engine` sells short and `sim` records an order of zero quantity; with weights summing
   to 150%, cash ends at −51% of equity at zero cost.
 - **Impact:** none today (the interpreter always returns weights between 0 and 1). An `assert` at
@@ -242,7 +242,7 @@ equity: [10000.0, 10100.0, 0.0, 10300.0, 10400.0, 10500.0]     max_dd = -100%
 - **Where:** `tbt/sim.py:94-97` and `:166-169`. The `last` reference is only updated when the target
   is marked; a rebalance triggered by the band does not update it. In `on_change` (the mode used
   almost everywhere), a marked target is always an executed target, so there is no problem.
-- **Reproduction:** `uv run python -m audit.check_sim_timing` (item 3b). It only affects scenario
+- **Reproduction:** `uv run python -m audit.sim.check_sim_timing` (item 3b). It only affects scenario
   "2b" of `composer_manual`.
 - **Observation:** with continuous weights, `min_change = 0.05` leaves the final target up to 5
   p.p. away (item 3 of the same script: target 0.70, portfolio at 0.66). It is the designed rule,
@@ -250,10 +250,10 @@ equity: [10000.0, 10100.0, 0.0, 10300.0, 10400.0, 10500.0]     max_dd = -100%
 
 ### B9. Symphony rebalancing band ignored · minor
 
-- **Where:** `scripts/composer_screen.py:63` uses a fixed 1% band; `rebalance-corridor-width` is not
+- **Where:** `scripts/composer/composer_screen.py:63` uses a fixed 1% band; `rebalance-corridor-width` is not
   read in `tbt/composer.py`. 616 of the universe's 1,656 symphonies (37%) have `rebalance: none`
   with a band of 1% to 20%.
-- **Reproduction:** `uv run python -m audit.check_composer_semantics` (item 2), using the
+- **Reproduction:** `uv run python -m audit.composer.check_composer_semantics` (item 2), using the
   `rebalance_days` of the official backtests as ground truth.
 
 ```
@@ -300,11 +300,11 @@ Umbrella Trend: rebalance days  Composer 895 · project 4790 · real band 894
 
 ### M1. `oos_decay`: three distortions in the report's most important analysis
 
-`scripts/oos_decay.py` compares (a) the whole-window Sharpe, which includes the OOS period, with
+`scripts/composer/oos_decay.py` compares (a) the whole-window Sharpe, which includes the OOS period, with
 the OOS Sharpe; (b) the Sharpe of the strategy with annual tax with QQQ's without tax (`:19-25`);
 (c) OOS windows that start on different dates for each symphony. It was redone with the Sharpe only
 before and only after the edit, gross against gross and liquidated against liquidated (`uv run
-python -m audit.oos_decay_fix run` and `report`; the 1,656 symphonies run in 2 minutes).
+python -m audit.method.oos_decay_fix run` and `report`; the 1,656 symphonies run in 2 minutes).
 
 | Rank correlation, 1,515 symphonies | Value |
 |---|---|
@@ -339,7 +339,7 @@ repeats (0.29 against 0.73; 0.42 against 0.60).
 ### M2. No symphony holds up out of sample after discounting the attempts
 
 White Reality Check and Hansen SPA on the universe's daily returns (`uv run python -m
-audit.stats_extra`), measuring Sharpe against QQQ:
+audit.method.stats_extra`), measuring Sharpe against QQQ:
 
 | Test | N | Days | % with Sharpe > QQQ | Sharpe of the best | RC p | SPA p |
 |---|---|---|---|---|---|---|
@@ -354,7 +354,7 @@ right; now there is the test.
 
 ### M3. Permutation test: it does not distinguish the chosen ones and passes on noise
 
-`uv run python -m audit.check_robust_stats` (items 1 to 3):
+`uv run python -m audit.robust.check_robust_stats` (items 1 to 3):
 
 - 48 symphonies drawn from the screening, outside the shortlist: **52% have p < 0.05** and 29% have
   p < 0.01.
@@ -371,14 +371,14 @@ carries information" (conclusion 4) should go.
 
 ### M4. Selection: the OOS entered the score, and table 6.1 does not show QQQ on the same window
 
-- `scripts/composer_screen.py:127`: the score is the mean of the ranks of Sharpe, Sortino, Calmar
+- `scripts/composer/composer_screen.py:127`: the score is the mean of the ranks of Sharpe, Sortino, Calmar
   **and OOS Sharpe**. The five chosen are in the 71st to 92nd percentiles of OOS Sharpe among the
   125 full-window candidates. Without the OOS in the score, Simple S&P 500 would fall from 15th to
   27th place (`selection_bias`, part A). The screening's "historical" Sharpe also covers 2012 to
   today.
 - The "pre-2012 holdout" protects against our choice, not against the author's: Composer has data
   since 2007 (or earlier) for these assets, so the authors saw that period.
-- Table 6.1 redone with QQQ on the same window (`uv run python -m audit.table61`), Sharpe in excess
+- Table 6.1 redone with QQQ on the same window (`uv run python -m audit.method.table61`), Sharpe in excess
   of the T-bill:
 
 | Strategy | OOS since | OOS CAGR | QQQ in the same period | OOS Sharpe − rf | QQQ Sharpe − rf |
@@ -491,7 +491,7 @@ All were implemented in `audit/`. Priority by value for a Brazilian investor on 
 
 ### L1, L4, L8. Complete tax rule
 
-`uv run python -m audit.gap_brazil`. Effect on after-tax CAGR liquidating, in p.p. a year, relative
+`uv run python -m audit.gaps.gap_brazil`. Effect on after-tax CAGR liquidating, in p.p. a year, relative
 to the project's rule (adjusted price, tax in USD, no offsetting):
 
 | Scenario | Blend 4 | Simple S&P 500 | Beat V2 | QLD FTLT | Pop Bot | B&H QQQ |
@@ -534,7 +534,7 @@ cost, but the effect is already small; the minimum commission (M8) weighs five t
 
 ### L5, L6. Walk-forward and a strategy from principles
 
-`uv run python -m audit.gap_strategy`. Everything in the project's simulator (next day's open, 5
+`uv run python -m audit.gaps.gap_strategy`. Everything in the project's simulator (next day's open, 5
 bps, tax).
 
 **Walk-forward.** 128 rules (SPY trend by averages, with or without a band, with or without
@@ -621,7 +621,7 @@ with QQQ.
 
 ## 5. Optimizations
 
-`uv run python -m audit.perf`
+`uv run python -m audit.method.perf`
 
 **Performance**
 
@@ -645,8 +645,8 @@ with QQQ.
   engine.
 - **The panel-cutting pattern is copied in 5 scripts** (the cause of B2). A function
   `prepare(spec) -> (W, O, C, start)` in `tbt/` removes the copy and fixes the warm-up in one place.
-- `scripts/oos_decay.py` runs when imported and writes to `output/`; it lacks `if __name__`.
-- `scripts/composer_screen.py::evaluate` swallows any exception and returns only 120 characters.
+- `scripts/composer/oos_decay.py` runs when imported and writes to `output/`; it lacks `if __name__`.
+- `scripts/composer/composer_screen.py::evaluate` swallows any exception and returns only 120 characters.
 - `tbt/ohlc.py`: validate on load (daily return > 100%, duplicate dates, open outside [low, high]).
 
 **Missing tests**
@@ -655,7 +655,7 @@ with QQQ.
 2. NaN close with an open position (B3) and an empty portfolio (B4).
 3. Negative weights or sum > 1 should fail with a clear message (B5).
 4. `synthetic_test` with buy & hold as the strategy: P(> B&H) near 0 (would catch B1).
-5. Truncation as an interpreter look-ahead test (`audit/check_lookahead.py` serves as a base).
+5. Truncation as an interpreter look-ahead test (`audit/composer/check_lookahead.py` serves as a base).
 6. Weights with the full panel equal to Composer's in the first year (would catch B2).
 7. Pro-rata sale to pay tax and tax at the year turn in `next_open` (cases from `check_sim_tax`).
 8. `rebalance="threshold"` with `next_open`.
@@ -689,10 +689,10 @@ Sources consulted: [Receita Federal, Law 14,754 Q&A](https://www.gov.br/fazenda/
 ## 7. Recommended action plan
 
 1. **Fix B2 (warm-up)** with a single panel-preparation function and redo tables 4.3, 6.1 and 7. One
-   to two hours; `audit/table61.py` and `audit/check_near_close.py` already give the new numbers.
+   to two hours; `audit/method/table61.py` and `audit/ohlc/check_near_close.py` already give the new numbers.
 2. **Fix B1 (synthetic years)** and regenerate the two synthetic-market tables. Thirty minutes;
-   `audit/check_robust_synth.py` already brings the before and after.
-3. **Replace `scripts/oos_decay.py` with the version in `audit/oos_decay_fix.py`** and rewrite
+   `audit/robust/check_robust_synth.py` already brings the before and after.
+3. **Replace `scripts/composer/oos_decay.py` with the version in `audit/method/oos_decay_fix.py`** and rewrite
    section 8.2: correlation −0.20, pre-edit deciles, 29% and 36% in place of 23%, and the Reality
    Check (M2).
 4. **Rewrite the summary and conclusions 4 and 5 of the report:** remove the permutation test as
@@ -701,7 +701,7 @@ Sources consulted: [Receita Federal, Law 14,754 Q&A](https://www.gov.br/fazenda/
    that the OOS entered the shortlist's selection.
 5. **Update the practical part:** SPLG → SPYM; minimum-commission table (Blend 4 from ~US$ 50k or
    the tiered plan); real cost of whole shares; tax-in-reais scenario.
-6. **Bring the options of `audit/sim2.py` into `tbt/sim.py`** (tax in BRL, offsetting, whole shares,
+6. **Bring the options of `audit/infra/sim2.py` into `tbt/sim.py`** (tax in BRL, offsetting, whole shares,
    dividends) and adopt the law's real rule as the default, keeping the current one as a scenario.
 7. **Paper trading with criteria defined beforehand:** follow Blend 4, Simple S&P 500 and B&H QQQ
    side by side for 6 to 12 months, measuring the deviation between the 15:45 signal and the
@@ -718,10 +718,10 @@ Sources consulted: [Receita Federal, Law 14,754 Q&A](https://www.gov.br/fazenda/
 
 ## 8. Integrity of the audit
 
-- `uv run python -m audit.manifest check`: compares hashes of `tbt/`, `scripts/`, `tests/`,
+- `uv run python -m audit.infra.manifest check`: compares hashes of `tbt/`, `scripts/`, `tests/`,
   `01-full-study.md`, `README.md` and the size/date of everything in `data/` and `output/` against
   the state saved before the audit.
-- `uv run python -m audit.check_sim2_regression`: the extended simulator reproduces
+- `uv run python -m audit.sim.check_sim2_regression`: the extended simulator reproduces
   `tbt.sim.simulate` with zero difference in 14 configurations.
 - `uv run pytest -q`: 31 tests pass.
 - Limits of this audit: dividends and splits come from yfinance (total return matches the cache,
@@ -730,13 +730,14 @@ Sources consulted: [Receita Federal, Law 14,754 Q&A](https://www.gov.br/fazenda/
 
 ### Script index
 
-| Script | Covers |
-|---|---|
-| `_common.py`, `manifest.py`, `sim2.py` | infrastructure: network block, hashes, extended simulator |
-| `check_sim_timing.py`, `check_sim_tax.py`, `check_sim_nan.py`, `check_engine_vs_sim.py` | `tbt/sim.py` and `tbt/engine.py` |
-| `check_lookahead.py`, `check_composer_semantics.py` | `tbt/composer.py` |
-| `check_ohlc.py`, `check_near_close.py` | `tbt/ohlc.py`, `tbt/intraday.py`, `scripts/near_close.py` |
-| `check_robust_synth.py`, `check_robust_stats.py` | `tbt/robust.py` |
-| `oos_decay_fix.py`, `selection_bias.py`, `stats_extra.py`, `rf_costs.py`, `table61.py` | methodology |
-| `fetch_extra.py`, `gap_brazil.py`, `gap_strategy.py` | gaps |
-| `perf.py` | optimizations |
+| Folder (`audit/`) | Scripts | Covers |
+|---|---|---|
+| `infra/` | `_common.py`, `manifest.py`, `sim2.py` | infrastructure: network block, hashes, extended simulator |
+| `sim/` | `check_sim_timing.py`, `check_sim_tax.py`, `check_sim_nan.py`, `check_engine_vs_sim.py`, `check_sim2_regression.py` | `tbt/sim.py` and `tbt/engine.py` |
+| `composer/` | `check_lookahead.py`, `check_composer_semantics.py` | `tbt/composer.py` |
+| `ohlc/` | `check_ohlc.py`, `check_near_close.py` | `tbt/ohlc.py`, `tbt/intraday.py`, `scripts/robust/near_close.py` |
+| `robust/` | `check_robust_synth.py`, `check_robust_stats.py` | `tbt/robust.py` |
+| `method/` | `oos_decay_fix.py`, `selection_bias.py`, `stats_extra.py`, `rf_costs.py`, `table61.py`, `perf.py` | methodology and optimizations |
+| `gaps/` | `fetch_extra.py`, `gap_brazil.py`, `gap_strategy.py` | gaps |
+
+Run any of them with `uv run python -m audit.<folder>.<script>`; outputs go to `audit/out/`, cached data to `audit/data/`.

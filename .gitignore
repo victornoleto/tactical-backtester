@@ -1,6 +1,7 @@
 # credentials (Alpaca): never commit
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 

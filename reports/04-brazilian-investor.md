@@ -2,7 +2,11 @@
 
 > **Note (2026-11-30):** the tables in this file are from the previous M4UX (QLD + TQQQ). The
 > current M4UX uses only TQQQ and changes each number by up to 0.3 p.p.; the CSVs and figures in
-> `output/portfolio_brazil/` are already on the new version.
+> `output/portfolio/brazil/` are already on the new version.
+
+> **With the final portfolio (70/30, [`06-final-portfolio.md`](06-final-portfolio.md)).** The M4UX share used here
+> (30%) is the final one. The optional bond bucket in 06 is measured in dollars (IEF); for someone measuring in
+> reais, this report's finding stands: IMA-B 5 fits that bucket and IEF/ZROZ do not.
 
 **Result: in reais, the portfolio falls less than in dollars (the exchange rate cushions the
 crises), and the best fixed income for bucket C is Brazilian and short: IMA-B 5 (ETF B5P211).
@@ -11,7 +15,7 @@ Treasuries (IEF, ZROZ) worsen the portfolio when measured in reais.**
 Simulation: R$ 10k initial + R$ 1k on the first trading day of each month, converted at the day's
 PTAX rate. Everything is measured in reais, and the 15% tax applies to the gain in reais
 (exchange-rate change included). Main window: May 2004 to Nov 2026 (the IMA-B starts on
-2004-04-30). Script: `scripts/portfolio_brazil.py` (20 s).
+2004-04-30). Script: `scripts/portfolio/portfolio_brazil.py` (20 s).
 
 Over the period, the dollar went from R$ 2.96 to R$ 5.54 (2.8% a year) and the IPCA ran at 5.5%
 a year.

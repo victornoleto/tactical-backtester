@@ -15,7 +15,7 @@ much of it belongs next to a long-term portfolio.
 ## What the study found
 
 1. **A better backtest predicted a worse future.** Across 1,571 symphonies, the Sharpe ratio before the
-   author's last edit is negatively rank-correlated (−0.20) with the Sharpe after it. Before the edit, 79% beat
+   author's last edit is negatively rank-correlated (−0.22) with the Sharpe after it. Before the edit, 79% beat
    QQQ on Sharpe; after it, 31%.
 2. **Execution timing matters for fast rules.** Dip-buying rules on 3x ETFs lose about a third of their return
    when traded at the next open instead of the same close; slow trend rules barely notice.
@@ -65,12 +65,13 @@ uv run pytest -q
 ## Quick use
 
 ```
-uv run python -m scripts.run --list                         # strategies and parameters
-uv run python -m scripts.run -s sma_regime -p n=200 -p enter_band=0.04 -p exit_band=0.03 --sens
-uv run python -m scripts.run -s rsi_dip -p risk_on=QLD --start 2000-01-01 --cash-rate 0.03
-uv run python -m scripts.optimize -s sma_regime -g n=100,150,200,250 -g enter_band=0,0.02,0.04 --wf
-uv run python -m scripts.examples                           # Python API: Rules, Custom, Blend
-uv run python -m scripts.blend4_today                       # today's Blend 4 weights (needs Alpaca)
+uv run python -m scripts.tools.run --list                         # strategies and parameters
+uv run python -m scripts.tools.run -s sma_regime -p n=200 -p enter_band=0.04 -p exit_band=0.03 --sens
+uv run python -m scripts.tools.run -s rsi_dip -p risk_on=QLD --start 2000-01-01 --cash-rate 0.03
+uv run python -m scripts.tools.optimize -s sma_regime -g n=100,150,200,250 -g enter_band=0,0.02,0.04 --wf
+uv run python -m scripts.tools.examples                           # Python API: Rules, Custom, Blend
+uv run python -m scripts.signal.m4ux_today --share 0.31           # today's M4UX orders + sleeve band (needs Alpaca)
+uv run python -m scripts.signal.blend4_today                       # today's Blend 4 weights (needs Alpaca)
 ```
 
 Generated CSV and self-contained HTML reports go to `output/` (git-ignored); figures used by the reports go to
@@ -89,8 +90,14 @@ Generated CSV and self-contained HTML reports go to `output/` (git-ignored); fig
 | `tbt/ohlc.py`, `tbt/intraday.py` | Adjusted OHLC (Alpaca + Yahoo), raw prices and dividends, PTAX, risk-free, 15:45 ET prices |
 | `tbt/robust.py` | Bootstrap, permutation, synthetic markets, perturbation, PSR/DSR, Reality Check |
 | `tbt/metrics.py`, `tbt/optimize.py`, `tbt/report.py`, `tbt/simreport.py` | Metrics, grid search / walk-forward, HTML reports |
-| `scripts/` | One script per study (see "Reproduce" below); `scripts/data/` downloads the data |
-| `audit/` | The audit's scripts and the prompt that commissioned it (`audit/PROMPT.md`) |
+| `scripts/data/` | Data collectors (testfol.io, Composer, Alpaca, Yahoo, BCB, ANBIMA) |
+| `scripts/composer/` | Composer catalog: reproduction, screening, out-of-sample decay |
+| `scripts/robust/` | Robustness battery, synthetic markets, 15:45 signal, tax scenarios |
+| `scripts/blend4/` | Blend 4 optimization, unified Blend 4 and M4UX |
+| `scripts/portfolio/` | Core + sleeve studies: 3x variants, telltale, M4UX sleeve, BRL investor, final portfolio |
+| `scripts/signal/` | Daily signals (`m4ux_today`, `blend4_today`) and their stress test |
+| `scripts/tools/` | Generic CLI (`run`, `optimize`), examples, report figures, PDF export |
+| `audit/` | The audit's scripts by folder (`infra`, `sim`, `composer`, `ohlc`, `robust`, `method`, `gaps`; index in `reports/audit.md` §8) and the prompt that commissioned it (`audit/PROMPT.md`) |
 | `tests/` | Unit and regression tests |
 
 \*The long simulated series only have closes, so ATR, stochastic, Williams %R and Donchian use the close there.
@@ -136,37 +143,37 @@ With the data in place, this order rebuilds every output and figure (about 20 mi
 take seconds):
 
 ```
-uv run python -m scripts.composer_manual baeJiuASyGwMZGYRfQmn
-uv run python -m scripts.composer_screen eval
-uv run python -m scripts.composer_screen validate --cached-only
-uv run python -m scripts.composer_screen report
-uv run python -m scripts.composer_screen eval --universe all
-uv run python -m scripts.composer_screen report_full
-uv run python -m scripts.oos_decay
-uv run python -m scripts.robustness
-uv run python -m scripts.synth_blocks
-uv run python -m scripts.near_close
-uv run python -m scripts.brazil_tax_scenarios
+uv run python -m scripts.composer.composer_manual baeJiuASyGwMZGYRfQmn
+uv run python -m scripts.composer.composer_screen eval
+uv run python -m scripts.composer.composer_screen validate --cached-only
+uv run python -m scripts.composer.composer_screen report
+uv run python -m scripts.composer.composer_screen eval --universe all
+uv run python -m scripts.composer.composer_screen report_full
+uv run python -m scripts.composer.oos_decay
+uv run python -m scripts.robust.robustness
+uv run python -m scripts.robust.synth_blocks
+uv run python -m scripts.robust.near_close
+uv run python -m scripts.robust.brazil_tax_scenarios
 S3X="fdn_xlu yypt tqqq_ftlt xlu_jnk blend3x_a blend3x_b blend3x_c blend_lev blend"
-uv run python -m scripts.robustness --only $S3X --out output/leveraged_3x
-uv run python -m scripts.synth_blocks $S3X --out output/leveraged_3x
-for c in modes ext shares port portmodes html; do uv run python -m scripts.leveraged_3x $c; done
-for c in calib port contrib html; do uv run python -m scripts.core_portfolio $c; done
-for c in build check roll mc edge stats port rebal figs; do uv run python -m scripts.telltale $c; done
-uv run python -m scripts.make_report_figs
-uv run python -m scripts.optimize_blend4 all
-uv run python -m scripts.optimize_blend4_final front h7 synth pert moc dsr merge verdict figs
-uv run python -m scripts.optimize_blend4_unified
-uv run python -m scripts.optimize_blend4_long
-uv run python -m scripts.m4ux
-uv run python -m scripts.m4ux_variants
-uv run python -m scripts.portfolio_m4ux
-uv run python -m scripts.portfolio_m4ux extras
-uv run python -m scripts.portfolio_m4ux_report
-uv run python -m scripts.portfolio_brazil
-uv run python -m scripts.final_portfolio data figs report
-uv run python -m scripts.blend4_stress            # needs Alpaca
-uv run python -m scripts.blend4_diagram
+uv run python -m scripts.robust.robustness --only $S3X --out output/portfolio/leveraged_3x
+uv run python -m scripts.robust.synth_blocks $S3X --out output/portfolio/leveraged_3x
+for c in modes ext shares port portmodes html; do uv run python -m scripts.portfolio.leveraged_3x $c; done
+for c in calib port contrib html; do uv run python -m scripts.portfolio.core_portfolio $c; done
+for c in build check roll mc edge stats port rebal figs; do uv run python -m scripts.portfolio.telltale $c; done
+uv run python -m scripts.tools.make_report_figs
+uv run python -m scripts.blend4.optimize_blend4 all
+uv run python -m scripts.blend4.optimize_blend4_final front h7 synth pert moc dsr merge verdict figs
+uv run python -m scripts.blend4.optimize_blend4_unified
+uv run python -m scripts.blend4.optimize_blend4_long
+uv run python -m scripts.blend4.m4ux
+uv run python -m scripts.blend4.m4ux_variants
+uv run python -m scripts.portfolio.portfolio_m4ux
+uv run python -m scripts.portfolio.portfolio_m4ux extras
+uv run python -m scripts.portfolio.portfolio_m4ux_report
+uv run python -m scripts.portfolio.portfolio_brazil
+uv run python -m scripts.portfolio.final_portfolio data figs report
+uv run python -m scripts.signal.blend4_stress            # needs Alpaca
+uv run python -m scripts.blend4.blend4_diagram
 ```
 
 The scripts in `audit/` are a record of the audit described in `reports/audit.md`. Several of them test the

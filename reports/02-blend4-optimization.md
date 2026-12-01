@@ -1,11 +1,14 @@
 # Blend 4 optimization: nothing improves it robustly, plus the unified Blend 4 and M4UX
 
 *2026-11-30. Cached data up to 2026-11-27. Manual execution (signal at the close, order at the next
-open), 5 bps, 15% annual tax. Scripts: `scripts/optimize_blend4.py` and
-`scripts/optimize_blend4_final.py`. Sections 9 to 16 cover the follow-up work on the unified Blend 4
+open), 5 bps, 15% annual tax. Scripts: `scripts/blend4/optimize_blend4.py` and
+`scripts/blend4/optimize_blend4_final.py`. Sections 9 to 16 cover the follow-up work on the unified Blend 4
 and on M4UX, built on the same protocol.*
 
 ## 1. Answer
+
+> **Superseded for the portfolio:** the rule kept here (leveraged Blend 4, 25% sleeve) was later replaced by
+> M4UX (section 14) at a 30% sleeve; see [`06-final-portfolio.md`](06-final-portfolio.md).
 
 **Keep the leveraged Blend 4 as it is.** Of the 194 configurations tested across the 7 hypotheses,
 **none passed the protocol as an improvement**:
@@ -342,11 +345,11 @@ S&P 500" and "QLD→TQQQ only". They are the two that only time can settle.
 | `trials_h1..h7.csv`, `candidates_h1..h6.csv`, `ret_h*.pkl`, `*_paths.csv` | Intermediates |
 | `blend4opt_equity_dd_leveraged.png`, `blend4opt_equity_dd_blend4.png`, `blend4opt_frontier.png` | Figures |
 
-All in `output/blend4_optimization/`. To redo everything (about 5 minutes):
+All in `output/blend4/optimization/`. To redo everything (about 5 minutes):
 
 ```
-uv run python -m scripts.optimize_blend4 all
-uv run python -m scripts.optimize_blend4_final front h7 synth pert moc dsr merge front verdict figs
+uv run python -m scripts.blend4.optimize_blend4 all
+uv run python -m scripts.blend4.optimize_blend4_final front h7 synth pert moc dsr merge front verdict figs
 ```
 
 ---
@@ -357,7 +360,7 @@ uv run python -m scripts.optimize_blend4_final front h7 synth pert moc dsr merge
 simplicity: a version with 4 ETFs instead of 6 and the same result.
 
 Period Feb 2011-Nov 2026, manual execution (signal at the close, order at the next open), after
-tax. Same protocol as sections 1 to 8. Script: `scripts/optimize_blend4_unified.py` (38 s). Total
+tax. Same protocol as sections 1 to 8. Script: `scripts/blend4/optimize_blend4_unified.py` (38 s). Total
 attempts: 250.
 
 ### 9.1 Why the ceiling is low
@@ -434,7 +437,7 @@ Result: 32.2% a year, Sharpe 0.998, drawdown −36.9%, 35 switches a year (refer
 
 Names: **M4X** = the original leveraged Blend 4 (6 ETFs). **M4U** = the unified version (4 ETFs).
 Scripts: `scripts/data/testfolio.py` (collector, 26 series in `data/testfolio/`) and
-`scripts/optimize_blend4_long.py` (15 s). Everything after tax and with the order at the next
+`scripts/blend4/optimize_blend4_long.py` (15 s). Everything after tax and with the order at the next
 open. Before 2011 the ETFs are reconstructed and the order executes at the close of the signal day
 itself (optimistic), the same for every row.
 
@@ -571,7 +574,7 @@ the simulated series from testfol.io (real KMLM only since Dec 2020, DBMF since 
 
 ## 12. Round 4: final M4UX (ZROZ/BIL defense via MA200)
 
-Definition in `scripts/m4ux.py`; numbers in `m4ux_final.csv`. After tax.
+Definition in `scripts/blend4/m4ux.py`; numbers in `m4ux_final.csv`. After tax.
 
 ```
 every day, after the close:
@@ -604,7 +607,7 @@ Joint test with the 55 GDE / 45 RSST core: `03-core-portfolio-m4ux.md`.
 
 ## 13. Round 5: M4UX simplifications (QLD only, TQQQ only, inverse at −1x/−2x/−3x)
 
-Script: `scripts/m4ux_variants.py`; numbers in `m4ux_variants.csv`. After tax. Bootstrap against the
+Script: `scripts/blend4/m4ux_variants.py`; numbers in `m4ux_variants.csv`. After tax. Bootstrap against the
 current M4UX.
 
 | Variant | 2011-26: return | Sharpe | Drawdown | 2022 | Sharpe 1988-2026 | Drawdown 1988-2026 | Bootstrap | Average weight |
@@ -634,7 +637,7 @@ current M4UX.
 
 ## 14. Round 6: final M4UX (TQQQ only)
 
-Definition in `scripts/m4ux.py`. Four assets: TQQQ, PSQ, ZROZ and BIL.
+Definition in `scripts/blend4/m4ux.py`. Four assets: TQQQ, PSQ, ZROZ and BIL.
 
 ```
 every day, after the close:

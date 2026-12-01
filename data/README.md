@@ -9,7 +9,7 @@ catalog changes on Composer, so new runs will differ slightly from the numbers i
 
 ## Credentials
 
-Only Alpaca needs an account (free). Create `.env` at the repository root (it is git-ignored):
+Only Alpaca needs an account (free). Copy `.env.example` to `.env` at the repository root (it is git-ignored) and fill in:
 
 ```
 ALPACA_API_KEY_ID=...
@@ -17,7 +17,7 @@ ALPACA_API_SECRET_KEY=...
 ```
 
 Without it, daily OHLC comes from Yahoo Finance only (fine for most studies), and the 15:45 ET intraday
-test (`scripts/near_close.py`) can't be rebuilt. With a plan that lacks the SIP feed, the code falls back
+test (`scripts/robust/near_close.py`) can't be rebuilt. With a plan that lacks the SIP feed, the code falls back
 to IEX.
 
 ## Sources and commands
@@ -41,15 +41,15 @@ Fetched automatically on first use (no command needed):
 
 | Source | What | Loaded by | Writes |
 |---|---|---|---|
-| Composer public API | Official backtest of a symphony (daily curve and weights) | `scripts.composer_manual`, `scripts.composer_screen validate` | `composer/<id>_backtest.json` |
+| Composer public API | Official backtest of a symphony (daily curve and weights) | `scripts.composer.composer_manual`, `scripts.composer.composer_screen validate` | `composer/<id>_backtest.json` |
 | Yahoo Finance | Unadjusted prices, dividends and splits (whole-share and dividend tests) | `tbt.ohlc.real_panels` | `raw/<TICKER>.csv` |
 | Banco Central do Brasil | PTAX for tax in BRL | `tbt.ohlc.load_ptax` | `ptax.csv` |
-| FRED | T-bill and Treasury yields (DTB3, DGS2/7/10/30) | `scripts.telltale` | `proxy/FRED_*.csv` |
-| Yahoo Finance | Vanguard bond funds, managed-futures funds, BTC-USD (proxies before ETF launches) | `scripts.core_portfolio`, `scripts.telltale` | `proxy/*.csv` |
-| Alpaca | Recent daily closes for the daily Blend 4 signal | `scripts.blend4_stress` | `blend4/alpaca_close.csv` |
+| FRED | T-bill and Treasury yields (DTB3, DGS2/7/10/30) | `scripts.portfolio.telltale` | `proxy/FRED_*.csv` |
+| Yahoo Finance | Vanguard bond funds, managed-futures funds, BTC-USD (proxies before ETF launches) | `scripts.portfolio.core_portfolio`, `scripts.portfolio.telltale` | `proxy/*.csv` |
+| Alpaca | Recent daily closes for the daily Blend 4 signal | `scripts.signal.blend4_stress` | `blend4/alpaca_close.csv` |
 | — (derived) | Tickers with suspicious jumps | `tbt.ohlc.suspect_tickers` | `ohlc_suspect.json` |
 
-The audit scripts keep their own small cache in `audit/data/` (`REVIEW_ALLOW_NET=1 uv run python -m audit.fetch_extra`).
+The audit scripts keep their own small cache in `audit/data/` (`REVIEW_ALLOW_NET=1 uv run python -m audit.gaps.fetch_extra`).
 
 ## Sizes and time
 
@@ -60,4 +60,4 @@ tickers or symphony IDs; nothing about you.
 ## Tests
 
 `uv run pytest` needs steps 1, 2 and the first symphony's tree and official backtest
-(`uv run python -m scripts.composer_manual baeJiuASyGwMZGYRfQmn` fetches them).
+(`uv run python -m scripts.composer.composer_manual baeJiuASyGwMZGYRfQmn` fetches them).
