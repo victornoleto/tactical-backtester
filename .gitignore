@@ -1,0 +1,39 @@
+# credentials (Alpaca): never commit
+.env
+.env.*
+*.pem
+*.key
+
+# data cache and generated outputs (see data/README.md)
+data/*
+!data/README.md
+output/*
+!output/.gitkeep
+audit/data/
+audit/out/
+*.pdf
+*.pkl
+reddit/
+
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# editor and OS
+.vscode/
+.idea/
+.claude/
+.playwright-cli/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.log
